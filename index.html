@@ -1,48 +1,532 @@
-<!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Zam Zam Gaya ERP</title>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zam Zam Pre-Cast Industry | Gaya</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <style>
-body{font:15px system-ui;margin:0;background:#f2f5f7;color:#1c2a36}header{background:#123653;color:white;padding:18px}main{max-width:1100px;margin:20px auto;padding:0 14px}.card{background:white;border:1px solid #dce4ea;border-radius:12px;padding:18px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.metric{font-size:25px;font-weight:700}button{background:#17659b;color:white;border:0;border-radius:7px;padding:10px 14px;cursor:pointer;margin:4px 4px 4px 0}input,select,textarea{width:100%;padding:9px;border:1px solid #bbc8d2;border-radius:7px;box-sizing:border-box}label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.tabs{display:flex;gap:5px;flex-wrap:wrap}.tabs button{background:#dce8f0;color:#123653}.tabs button.on{background:#17659b;color:white}.hidden{display:none}.muted{color:#657582;font-size:13px}.notice{padding:12px;background:#fff4d5;border-radius:8px;color:#634900}.good{background:#e7f6ed;color:#145b31}.bad{background:#fde8e8;color:#8b2020}table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:9px;border-bottom:1px solid #e3e8ed;text-align:left}.scroll{overflow:auto}
-</style></head><body>
-<header><b style="font-size:21px">Zam Zam Pre-Cast Industry</b><div>Gaya Factory ERP · Owner workspace</div></header>
-<main>
-<section id="login" class="card" style="max-width:430px;margin:8vh auto"><h2>Sign in</h2><p class="muted">A secure sign-in link will be sent to your registered email.</p><label>Email</label><input id="email" value="zamzamminar@gmail.com" type="email"><button id="send">Send sign-in link</button><div id="loginmsg" class="muted"></div></section>
-<section id="app" class="hidden"><div id="msg"></div><div class="tabs" id="tabs"><button class="on" data-t="home">Dashboard</button><button data-t="stock">Stock</button><button data-t="items">Items</button><button data-t="parties">Customers / Suppliers</button><button data-t="opening">Opening stock</button><button data-t="minars">Minar designs</button><button id="logout">Sign out</button></div>
-<section id="home"><div class="grid"><div class="card">Catalogue items<div id="mi" class="metric">—</div></div><div class="card">Parties<div id="mp" class="metric">—</div></div><div class="card">Posted sales<div id="ms" class="metric">₹0</div></div><div class="card">Outstanding<div id="md" class="metric">₹0</div></div><div class="card">Net cash / bank flow<div id="mc" class="metric">₹0</div></div></div><div class="card"><h3>Minar virtual availability</h3><div id="assembly">Loading…</div></div><div class="card notice">GST registration category and product HSN/rates are not verified yet. Do not issue live GST tax invoices until these are confirmed.</div></section>
-<section id="stock" class="hidden card"><h2>Stock on hand</h2><div class="scroll"><table><thead><tr><th>SKU</th><th>Item</th><th>Type</th><th>Quantity</th><th>Unit</th></tr></thead><tbody id="stockrows"></tbody></table></div></section>
-<section id="items" class="hidden"><div class="card"><h2>Add item</h2><div class="row"><div><label>Type</label><select id="itype"><option value="raw_material">Raw material</option><option value="component">Manufactured component</option><option value="finished_good">Virtual assembly</option><option value="service">Service</option></select></div><div><label>SKU</label><input id="isku"></div><div><label>Name</label><input id="iname"></div><div><label>Unit</label><input id="iunit" placeholder="bag, kg, cft, piece"></div><div><label>HSN (if verified)</label><input id="ihsn"></div><div><label>GST rate (if verified)</label><input id="irate" type="number" step=".01"></div></div><label>Description</label><input id="idesc"><button id="saveitem">Save item</button></div><div class="card"><h3>Catalogue</h3><div class="scroll"><table><thead><tr><th>SKU</th><th>Name</th><th>Type</th><th>Unit</th><th>HSN</th><th>GST</th></tr></thead><tbody id="itemrows"></tbody></table></div></div></section>
-<section id="parties" class="hidden"><div class="card"><h2>Add customer / supplier</h2><div class="row"><div><label>Type</label><select id="ptype"><option value="customer">Customer</option><option value="supplier">Supplier</option><option value="both">Both</option></select></div><div><label>Name</label><input id="pname"></div><div><label>Phone</label><input id="pphone"></div><div><label>GSTIN</label><input id="pgstin"></div><div><label>State</label><input id="pstate" value="Bihar"></div><div><label>State code</label><input id="pcode" value="10"></div></div><label>Billing address</label><textarea id="paddress"></textarea><button id="saveparty">Save party</button></div><div class="card"><h3>Saved parties</h3><div class="scroll"><table><thead><tr><th>Name</th><th>Type</th><th>Phone</th><th>GSTIN</th><th>State</th></tr></thead><tbody id="partyrows"></tbody></table></div></div></section>
-<section id="opening" class="card hidden"><h2>Enter opening stock</h2><p class="notice">Enter the physical quantity available on the opening date. Do not record purchases or production here.</p><div class="row"><div><label>Item</label><select id="ostockitem"></select></div><div><label>Date</label><input id="osdate" type="date"></div><div><label>Quantity</label><input id="osqty" type="number" min=".001" step=".001"></div><div><label>Unit cost (₹)</label><input id="oscost" type="number" min="0" step=".01" value="0"></div></div><label>Notes</label><input id="osnote"><button id="saveopening">Save opening stock</button></section>
-<section id="minars" class="hidden"><div class="card"><h2>Create your minar design</h2><p class="muted">Add each minar model independently. A model is virtual; only its individual components are physical stock.</p><div class="row"><div><label>Model code</label><input id="mcode" placeholder="e.g. MN-07"></div><div><label>Minar model / size / design name</label><input id="mname" placeholder="e.g. 7-ft ornamental minar"></div></div><label>Description</label><input id="mdesc"><button id="savemodel">Save minar model</button></div><div class="card"><h3>Add components to a minar design</h3><div class="row"><div><label>Choose minar model</label><select id="modelpick"></select></div><div><label>Component item</label><select id="componentpick"></select></div><div><label>Quantity needed per one minar</label><input id="componentqty" type="number" min=".001" step=".001" value="1"></div><div><label>Unit</label><input id="componentunit" placeholder="piece"></div></div><button id="addcomponent">Add component to design</button></div><div class="card"><h3>Your minar designs and component requirements</h3><div id="modelcards">No minar designs added yet.</div></div></section>
-</section></main>
-<script type="module">
-import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
-const db=createClient('https://jvqjxoqrpndmqubccvuu.supabase.co','sb_publishable_4g6-YssHQBWD6dzXjt43-w_pDah8mI2');
-const F='ab510adf-91ae-4501-99a6-9bcd0fb88cce';
-const el=id=>document.getElementById(id);
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const cash=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
-function message(s,bad){el('msg').className='notice '+(bad?'bad':'good');el('msg').textContent=s;setTimeout(()=>{el('msg').textContent='';},6000)}
-function show(session){el('login').classList.toggle('hidden',!!session);el('app').classList.toggle('hidden',!session);if(session)load()}
-el('send').onclick=async()=>{el('loginmsg').textContent='Sending…';const r=await db.auth.signInWithOtp({email:el('email').value.trim(),options:{emailRedirectTo:location.href.split('#')[0]}});el('loginmsg').textContent=r.error?r.error.message:'Open the sign-in link sent to your email on this device.'};
-el('logout').onclick=async()=>{await db.auth.signOut()};
-db.auth.onAuthStateChange((_e,s)=>show(s));db.auth.getSession().then(r=>show(r.data.session));
-el('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b));['home','stock','items','parties','opening','minars'].forEach(t=>el(t).classList.toggle('hidden',t!==b.dataset.t));load()};
-async function get(table){const r=await db.from(table).select('*').eq('factory_id',F);if(r.error)throw r.error;return r.data||[]}
-async function load(){try{const d=await db.from('v_factory_dashboard').select('*').eq('factory_id',F).single();if(d.error)throw d.error;const stock=await get('v_stock_on_hand'),items=await get('items'),parties=await get('parties'),assembly=await get('v_minar_model_availability'),models=await get('minar_models'),modelParts=await get('minar_model_components');
-el('mi').textContent=d.data.active_item_count;el('mp').textContent=d.data.party_count;el('ms').textContent=cash(d.data.posted_sales_value);el('md').textContent=cash(d.data.invoice_outstanding_value);el('mc').textContent=cash(d.data.net_cash_bank_flow);
-el('stockrows').innerHTML=stock.map(x=>'<tr><td>'+esc(x.sku)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.item_type)+'</td><td>'+Number(x.stock_on_hand)+'</td><td>'+esc(x.base_unit)+'</td></tr>').join('')||'<tr><td colspan="5">No stock movements yet.</td></tr>';
-el('itemrows').innerHTML=items.map(x=>'<tr><td>'+esc(x.sku)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.item_type)+'</td><td>'+esc(x.base_unit)+'</td><td>'+esc(x.hsn_sac||'—')+'</td><td>'+(x.gst_rate??'—')+'</td></tr>').join('');
-el('partyrows').innerHTML=parties.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.party_type)+'</td><td>'+esc(x.phone||'—')+'</td><td>'+esc(x.gstin||'—')+'</td><td>'+esc(x.state_name||'—')+'</td></tr>').join('')||'<tr><td colspan="5">No parties added.</td></tr>';
-el('assembly').innerHTML=assembly.map(x=>'<div><b>'+esc(x.model_name)+'</b> ('+esc(x.model_code)+'): '+Number(x.complete_sets_available)+' complete set(s)</div>').join('')||'No minar designs created yet. Add your first design under Minar designs.';
-el('modelpick').innerHTML=models.map(x=>'<option value="'+x.id+'">'+esc(x.model_code)+' — '+esc(x.model_name)+'</option>').join('')||'<option value="">Create a model first</option>';
-el('componentpick').innerHTML=items.filter(x=>x.item_type==='component').map(x=>'<option value="'+x.id+'">'+esc(x.sku)+' — '+esc(x.name)+' ('+esc(x.base_unit)+')</option>').join('')||'<option value="">Add component items in Items first</option>';
-el('modelcards').innerHTML=models.map(m=>{const parts=modelParts.filter(p=>p.model_id===m.id);const av=assembly.find(a=>a.model_id===m.id);return '<div class="card"><b>'+esc(m.model_code)+' — '+esc(m.model_name)+'</b><div class="muted">Calculated complete sets: '+(av?av.complete_sets_available:0)+'</div><ul>'+parts.map(p=>{const it=items.find(i=>i.id===p.component_item_id);return '<li>'+esc(it?.name||'Component')+' · '+p.quantity+' '+esc(p.unit)+' per minar</li>'}).join('')+'</ul>'+(parts.length?'':'<span class="muted">No components linked yet.</span>')+'</div>'}).join('')||'No minar designs added yet.';
-el('ostockitem').innerHTML=items.filter(x=>x.item_type!=='finished_good').map(x=>'<option value="'+x.id+'">'+esc(x.sku)+' — '+esc(x.name)+' ('+esc(x.base_unit)+')</option>').join('');
-}catch(e){message(e.message||String(e),true)}}
-el('saveitem').onclick=async()=>{try{const o={factory_id:F,item_type:el('itype').value,sku:el('isku').value.trim(),name:el('iname').value.trim(),base_unit:el('iunit').value.trim(),description:el('idesc').value.trim()||null,hsn_sac:el('ihsn').value.trim()||null,gst_rate:el('irate').value===''?null:Number(el('irate').value),gst_rate_verified:false};if(!o.sku||!o.name||!o.base_unit)throw Error('SKU, name and unit are required');const r=await db.from('items').insert(o);if(r.error)throw r.error;message('Item saved');['isku','iname','iunit','idesc','ihsn','irate'].forEach(x=>el(x).value='');load()}catch(e){message(e.message,true)}};
-el('saveparty').onclick=async()=>{try{const o={factory_id:F,party_type:el('ptype').value,name:el('pname').value.trim(),phone:el('pphone').value.trim()||null,gstin:el('pgstin').value.trim()||null,state_name:el('pstate').value.trim(),state_code:el('pcode').value.trim(),billing_address:el('paddress').value.trim()||null};if(!o.name)throw Error('Name is required');const r=await db.from('parties').insert(o);if(r.error)throw r.error;message('Party saved');['pname','pphone','pgstin','paddress'].forEach(x=>el(x).value='');load()}catch(e){message(e.message,true)}};
-el('saveopening').onclick=async()=>{try{const id=el('ostockitem').value,q=Number(el('osqty').value);if(!id||q<=0)throw Error('Select an item and enter a quantity above zero');const it=await db.from('items').select('base_unit').eq('id',id).single();if(it.error)throw it.error;const r=await db.from('stock_movements').insert({factory_id:F,item_id:id,movement_date:el('osdate').value||new Date().toISOString().slice(0,10),movement_type:'opening',quantity_in:q,quantity_out:0,unit:it.data.base_unit,unit_cost:Number(el('oscost').value||0),narration:el('osnote').value.trim()||'Opening physical stock'});if(r.error)throw r.error;message('Opening stock saved');el('osqty').value='';el('osnote').value='';load()}catch(e){message(e.message,true)}};
-el('savemodel').onclick=async()=>{try{const o={factory_id:F,model_code:el('mcode').value.trim(),model_name:el('mname').value.trim(),description:el('mdesc').value.trim()||null};if(!o.model_code||!o.model_name)throw Error('Model code and model name are required');const r=await db.from('minar_models').insert(o);if(r.error)throw r.error;message('Minar model created. Now add its components.');el('mcode').value='';el('mname').value='';el('mdesc').value='';load()}catch(e){message(e.message,true)}};
-el('addcomponent').onclick=async()=>{try{const model=el('modelpick').value,item=el('componentpick').value,qty=Number(el('componentqty').value);if(!model||!item||qty<=0)throw Error('Choose a model, component and quantity above zero');const it=await db.from('items').select('base_unit').eq('id',item).single();if(it.error)throw it.error;const o={factory_id:F,model_id:model,component_item_id:item,quantity:qty,unit:el('componentunit').value.trim()||it.data.base_unit};const r=await db.from('minar_model_components').insert(o);if(r.error)throw r.error;message('Component added to minar design');load()}catch(e){message(e.message,true)}};
-el('osdate').value=new Date().toISOString().slice(0,10);
-</script></body></html>
+:root {
+  --sage:#91a88f; --deep:#496b58; --cream:#f7f0e4;
+  --ink:#26352e; --warm:#c8794b; --line:#e5ddcf;
+  --white:#fffdf8; --muted:#788074; --red:#a94442;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font:15px 'DM Sans',sans-serif}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.topbar{position:sticky;top:0;z-index:10;background:#fffdf8ee;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{max-width:1180px;margin:auto;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.brandmark{width:38px;height:38px;border-radius:50%;background:var(--deep);color:white;display:grid;place-items:center;font-family:Georgia,serif;font-size:20px}
+.brand small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.navlinks{display:flex;gap:22px;align-items:center;font-size:13px;font-weight:600}
+.btn{border:0;border-radius:9px;padding:11px 17px;background:var(--deep);color:white;font-weight:700}
+.btn.warm{background:var(--warm)}
+.btn.light{background:#e9eee5;color:var(--deep)}
+.btn.outline{background:transparent;color:var(--deep);border:1px solid var(--deep)}
+.wrap{max-width:1180px;margin:auto;padding:0 22px}
+.hero{margin:24px auto 30px;border-radius:30px;overflow:hidden;background:var(--sage);display:grid;grid-template-columns:1fr 1fr;min-height:440px}
+.hero-copy{padding:58px 48px;display:flex;flex-direction:column;justify-content:center}
+.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800;color:#354b3c}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif}
+h1{font-size:clamp(38px,5vw,58px);line-height:1.08;margin:15px 0}
+.hero p{line-height:1.8;max-width:480px}
+.hero-art{margin:20px;border-radius:25px;background:linear-gradient(140deg,#f8f0e4,#e7d8bd);display:flex;align-items:center;justify-content:center;min-height:350px;overflow:hidden}
+.art-card{width:78%;padding:26px;border-radius:24px;background:#fffdf8;box-shadow:0 20px 50px #354b3c20;text-align:center}
+.art-card .arch{font-size:100px;color:var(--deep);line-height:1.2}
+.art-card p{color:var(--muted);font-size:13px}
+.section{padding:36px 0}
+.section-head{text-align:center;margin-bottom:25px}
+.section-head h2{font-size:32px;margin:7px 0}
+.features,.products,.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feature,.product,.step{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:23px}
+.symbol{font-size:30px}
+.feature h3,.product h3{margin:12px 0 7px;font-size:20px}
+.feature p,.product p,.step p{color:var(--muted);line-height:1.65;font-size:13px}
+.product{padding:0;overflow:hidden}
+.product-art{height:160px;background:linear-gradient(145deg,#dce8d7,#f3e8d5);display:grid;place-items:center;font-size:70px}
+.product-copy{padding:20px}
+.split{background:var(--deep);color:white;border-radius:24px;padding:35px;display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
+.split p{line-height:1.8;color:#e2e9df}
+.contact{background:#fffdf8;border-radius:22px;padding:28px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.footer{text-align:center;color:var(--muted);font-size:12px;padding:28px}
+.hidden{display:none!important}
+.auth-wrap{min-height:75vh;display:grid;place-items:center;padding:35px 15px}
+.auth-card{max-width:450px;width:100%;background:var(--white);border:1px solid var(--line);border-radius:20px;padding:30px;box-shadow:0 14px 45px #354b3c12}
+.auth-card h2{font-size:30px;margin:0 0 8px}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}
+label{display:block;font-size:12px;font-weight:700;margin:13px 0 6px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d8dccc;border-radius:9px;background:white;color:var(--ink)}
+textarea{min-height:75px;resize:vertical}
+.auth-card .btn{width:100%;margin-top:15px}
+.text-btn{background:none;border:0;color:var(--deep);text-decoration:underline;padding:12px 0;font-size:13px}
+#app{min-height:70vh}
+.app-head{background:var(--deep);color:white;padding:20px 22px}
+.app-head-inner{max-width:1180px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.app-head h2{margin:0;font-size:23px}
+.app-head small{color:#e2e9df}
+.app-wrap{max-width:1180px;margin:auto;padding:22px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{border:0;border-radius:9px;background:#e9eee5;color:var(--deep);padding:11px 15px;font-weight:700}
+.tabs button.active{background:var(--deep);color:white}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.panel h3{font-size:21px;margin:0 0 15px}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+.metric{background:white;border:1px solid var(--line);border-radius:13px;padding:16px}
+.metric span{display:block;color:var(--muted);font-size:12px}
+.metric strong{display:block;font-size:23px;margin-top:6px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 15px}
+.form-grid .full{grid-column:1/-1}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:11px;text-transform:uppercase}
+.notice{padding:12px 14px;border-radius:10px;background:#fff2d5;color:#75551b;font-size:13px;margin:12px 0}
+.message{padding:12px;border-radius:9px;background:#fbe8e7;color:var(--red);margin:10px 0;font-size:13px}
+.good{background:#e8f2e7;color:#315b3d}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+@media(max-width:760px){
+ .nav{align-items:flex-start}.navlinks{gap:10px;flex-wrap:wrap;justify-content:flex-end}
+ .hero{grid-template-columns:1fr}.hero-copy{padding:36px 25px}.hero-art{min-height:230px}
+ .features,.products,.steps{grid-template-columns:1fr}
+ .split{grid-template-columns:1fr}.contact{align-items:flex-start;flex-direction:column}
+ .metrics{grid-template-columns:repeat(2,1fr)}.form-grid{grid-template-columns:1fr}
+ .app-head-inner{align-items:flex-start;flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar" id="publicHeader">
+ <div class="nav">
+  <a class="brand" href="#top">
+   <span class="brandmark">Z</span>
+   <span>Zam Zam <b>Pre-Cast Industry</b><small>Gaya, Bihar</small></span>
+  </a>
+  <nav class="navlinks">
+   <a href="#products">Products</a>
+   <a href="#about">About</a>
+   <a href="#quality">Our approach</a>
+   <a href="#contact">Contact</a>
+   <button class="btn warm" onclick="openLogin()">Owner login</button>
+  </nav>
+ </div>
+</header>
+
+<main id="publicSite">
+ <div class="wrap">
+  <section class="hero" id="top">
+   <div class="hero-copy">
+    <div class="eyebrow">Precast concrete craftsmanship · Gaya, Bihar</div>
+    <h1>Built with strength.<br>Finished with detail.</h1>
+    <p>Precast concrete minars and decorative parapet jali, crafted for architectural character, consistency and dependable site installation.</p>
+    <div class="row" style="max-width:390px;margin-top:15px">
+     <a class="btn warm" href="#products">Explore products</a>
+     <a class="btn" href="#contact">Make an enquiry</a>
+    </div>
+   </div>
+   <div class="hero-art">
+    <div class="art-card">
+     <div class="arch">☪</div>
+     <h2>Crafted to stand apart</h2>
+     <p>Architectural precast components for distinctive spaces.</p>
+    </div>
+   </div>
+  </section>
+
+  <section class="section" id="about">
+   <div class="section-head">
+    <div class="eyebrow">About the industry</div>
+    <h2>Made with care. Built for projects.</h2>
+   </div>
+   <div class="features">
+    <article class="feature"><div class="symbol">🏛️</div><h3>Architectural minars</h3><p>Modular precast components forming complete minar assemblies.</p></article>
+    <article class="feature"><div class="symbol">◈</div><h3>Decorative parapet jali</h3><p>Decorative panels with compatible pillars, corners and end pieces.</p></article>
+    <article class="feature"><div class="symbol">⚒️</div><h3>Project-oriented supply</h3><p>Working with contractors and builders on project requirements.</p></article>
+   </div>
+  </section>
+
+  <section class="section" id="products">
+   <div class="section-head"><div class="eyebrow">Our product range</div><h2>Made for your project</h2><p class="muted">Discuss dimensions, design options and quantities with our team.</p></div>
+   <div class="products">
+    <article class="product"><div class="product-art">🕌</div><div class="product-copy"><h3>Precast Mosque Minars</h3><p>Modular base, body sections, neck, dome and decorative crown components as per selected design.</p></div></article>
+    <article class="product"><div class="product-art">✥</div><div class="product-copy"><h3>Parapet Jali</h3><p>Decorative panels with compatible pillars, corners and end pieces.</p></div></article>
+    <article class="product"><div class="product-art">▦</div><div class="product-copy"><h3>Custom Precast Components</h3><p>Made-to-order architectural precast pieces subject to design confirmation.</p></div></article>
+   </div>
+  </section>
+
+  <section class="section" id="quality">
+   <div class="split">
+    <div><div class="eyebrow" style="color:#dbe8d8">Our approach</div><h2>From component to completed design</h2><p>Product designs are treated as assemblies of individual physical components, helping align production, stock availability and dispatch requirements.</p></div>
+    <div><h3>Planned components. Clear quantities.</h3><p>Share your project requirements with us. We can discuss design, component quantities and supply planning before confirming an order.</p><a class="btn warm" href="#contact">Discuss your requirement</a></div>
+   </div>
+  </section>
+
+  <section class="section" id="contact">
+   <div class="contact">
+    <div><div class="eyebrow">Get in touch</div><h2 style="margin:5px 0">Planning a project?</h2><p class="muted">Share your minar or parapet jali design, dimensions and required quantity.</p><p class="muted">Gaya, Bihar, India</p></div>
+    <a class="btn warm" href="mailto:zamzamminar@gmail.com?subject=Precast%20product%20enquiry">Email an enquiry</a>
+   </div>
+  </section>
+ </div>
+ <footer class="footer">© <span id="year"></span> Zam Zam Pre-Cast Industry · Gaya, Bihar</footer>
+</main>
+
+<section id="loginPage" class="hidden">
+ <div class="auth-wrap">
+  <div class="auth-card">
+   <h2 id="authTitle">Owner sign in</h2>
+   <p class="muted" id="authInfo">Private factory workspace. Sign in with your registered email and password.</p>
+   <div id="authMessage" class="hidden"></div>
+   <div id="loginFields">
+    <label>Email address</label>
+    <input id="loginEmail" type="email" value="zamzamminar@gmail.com" autocomplete="username">
+    <label>Password</label>
+    <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password">
+    <button class="btn" id="signInBtn" onclick="signIn()">Sign in</button>
+    <button class="text-btn" onclick="sendReset()">Forgot password / Set password</button>
+   </div>
+   <div id="resetFields" class="hidden">
+    <label>New password</label><input id="newPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+    <label>Confirm new password</label><input id="confirmPassword" type="password" autocomplete="new-password">
+    <button class="btn" onclick="saveNewPassword()">Save new password</button>
+   </div>
+   <button class="text-btn" onclick="backToWebsite()">← Back to website</button>
+  </div>
+ </div>
+</section>
+
+<section id="app" class="hidden">
+ <div class="app-head">
+  <div class="app-head-inner">
+   <div><h2>Zam Zam Pre-Cast Industry</h2><small>Gaya Factory · Owner workspace</small></div>
+   <div class="row" style="flex:0 0 auto"><small id="signedInAs"></small><button class="btn warm" onclick="signOut()">Sign out</button></div>
+  </div>
+ </div>
+ <div class="app-wrap">
+  <div id="appMessage" class="hidden"></div>
+  <div class="tabs">
+   <button class="active" data-tab="home" onclick="showTab('home',this)">Dashboard</button>
+   <button data-tab="stock" onclick="showTab('stock',this)">Stock</button>
+   <button data-tab="items" onclick="showTab('items',this)">Items</button>
+   <button data-tab="parties" onclick="showTab('parties',this)">Customers / Suppliers</button>
+   <button data-tab="opening" onclick="showTab('opening',this)">Opening stock</button>
+   <button data-tab="minars" onclick="showTab('minars',this)">Minar designs</button>
+  </div>
+
+  <div id="tab-home">
+   <div class="metrics">
+    <div class="metric"><span>Catalogue items</span><strong id="mItems">—</strong></div>
+    <div class="metric"><span>Parties</span><strong id="mParties">—</strong></div>
+    <div class="metric"><span>Posted sales</span><strong id="mSales">₹0</strong></div>
+    <div class="metric"><span>Outstanding</span><strong id="mOutstanding">₹0</strong></div>
+    <div class="metric"><span>Net cash / bank flow</span><strong id="mCash">₹0</strong></div>
+   </div>
+   <div class="panel"><h3>Minar virtual availability</h3><div id="assembly">Loading...</div></div>
+   <div class="notice">GST registration category and product HSN/rates must be verified before issuing live GST tax invoices. This initial website does not yet generate GST invoices.</div>
+  </div>
+
+  <div id="tab-stock" class="hidden">
+   <div class="panel"><h3>Stock on hand</h3><div class="table-wrap"><table><thead><tr><th>SKU</th><th>Item</th><th>Type</th><th>Quantity</th><th>Unit</th></tr></thead><tbody id="stockRows"></tbody></table></div></div>
+  </div>
+
+  <div id="tab-items" class="hidden">
+   <div class="panel">
+    <h3>Add catalogue item</h3>
+    <p class="muted">Add actual physical materials and components. Do not create a stock item for a complete virtual minar.</p>
+    <div class="form-grid">
+     <div><label>SKU / Item code</label><input id="itemSku" placeholder="e.g. MIN-BAS-01"></div>
+     <div><label>Item name</label><input id="itemName" placeholder="e.g. Minar basement block"></div>
+     <div><label>Item type</label><select id="itemType"><option value="raw_material">Raw material</option><option value="component">Manufactured component</option><option value="finished_good">Finished good</option><option value="service">Service</option></select></div>
+     <div><label>Base unit</label><input id="itemUnit" placeholder="pieces, bags, kg, cft"></div>
+     <div><label>HSN / SAC (if verified)</label><input id="itemHsn"></div>
+     <div><label>GST rate (if verified)</label><input id="itemGst" type="number" min="0" step="0.01" placeholder="Leave blank if unverified"></div>
+    </div>
+    <button class="btn" style="margin-top:16px" onclick="addItem()">Save item</button>
+   </div>
+   <div class="panel"><h3>Existing catalogue</h3><div class="table-wrap"><table><thead><tr><th>SKU</th><th>Item</th><th>Type</th><th>Unit</th></tr></thead><tbody id="itemRows"></tbody></table></div></div>
+  </div>
+
+  <div id="tab-parties" class="hidden">
+   <div class="panel">
+    <h3>Add customer / supplier</h3>
+    <div class="form-grid">
+     <div><label>Party type</label><select id="partyType"><option value="customer">Customer</option><option value="supplier">Supplier</option><option value="both">Both</option></select></div>
+     <div><label>Name</label><input id="partyName" placeholder="Person / firm name"></div>
+     <div><label>Phone</label><input id="partyPhone"></div>
+     <div><label>GSTIN (if applicable)</label><input id="partyGstin"></div>
+     <div class="full"><label>Address</label><textarea id="partyAddress"></textarea></div>
+    </div>
+    <button class="btn" style="margin-top:16px" onclick="addParty()">Save party</button>
+   </div>
+   <div class="panel"><h3>Customers and suppliers</h3><div class="table-wrap"><table><thead><tr><th>Name</th><th>Type</th><th>Phone</th><th>GSTIN</th></tr></thead><tbody id="partyRows"></tbody></table></div></div>
+  </div>
+
+  <div id="tab-opening" class="hidden">
+   <div class="panel">
+    <h3>Enter opening stock</h3>
+    <p class="muted">Enter the actual physical quantity counted on your chosen opening date. This records an opening balance, not a purchase.</p>
+    <div class="form-grid">
+     <div class="full"><label>Item</label><select id="openingItem"></select></div>
+     <div><label>Physical quantity</label><input id="openingQty" type="number" min="0" step="0.001"></div>
+     <div><label>Unit cost (optional)</label><input id="openingCost" type="number" min="0" step="0.01"></div>
+     <div class="full"><label>Notes</label><input id="openingNotes" placeholder="Opening physical count"></div>
+    </div>
+    <button class="btn" style="margin-top:16px" onclick="addOpeningStock()">Save opening stock</button>
+   </div>
+  </div>
+
+  <div id="tab-minars" class="hidden">
+   <div class="panel">
+    <h3>Create a minar design</h3>
+    <p class="muted">Each design is a virtual assembly. Add its actual physical components and the quantity needed for one complete minar.</p>
+    <div class="form-grid">
+     <div><label>Model code</label><input id="modelCode" placeholder="Your own design code"></div>
+     <div><label>Model name</label><input id="modelName" placeholder="Design name / size"></div>
+     <div class="full"><label>Description</label><textarea id="modelDescription"></textarea></div>
+    </div>
+    <button class="btn" style="margin-top:16px" onclick="addMinarModel()">Save minar design</button>
+   </div>
+   <div class="panel">
+    <h3>Add component to a design</h3>
+    <div class="form-grid">
+     <div class="full"><label>Minar design</label><select id="componentModel"></select></div>
+     <div class="full"><label>Physical component item</label><select id="componentItem"></select></div>
+     <div><label>Quantity required per minar</label><input id="componentQty" type="number" min="0.001" step="0.001"></div>
+    </div>
+    <button class="btn" style="margin-top:16px" onclick="addMinarComponent()">Attach component</button>
+   </div>
+   <div class="panel"><h3>Saved minar designs</h3><div id="minarRows">Loading...</div></div>
+  </div>
+ </div>
+</section>
+
+<script>
+const SUPABASE_URL = "https://jvqjxoqrpndmqubccvuu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_4g6-YssHQBWD6dzXjt43-w_pDah8mI2";
+const FACTORY_ID = "ab510adf-91ae-4501-99a6-9bcd0fb88cce";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentItems = [];
+let currentParties = [];
+let currentModels = [];
+
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+const money = n => "₹" + Number(n || 0).toLocaleString("en-IN",{maximumFractionDigits:2});
+
+function showMessage(id, text, good=false) {
+ const el=$(id); el.textContent=text; el.className="message"+(good?" good":"");
+ el.classList.remove("hidden");
+}
+function clearMessage(id){$(id).classList.add("hidden");}
+function openLogin(){
+ $("publicSite").classList.add("hidden");
+ $("publicHeader").classList.add("hidden");
+ $("loginPage").classList.remove("hidden");
+ $("app").classList.add("hidden");
+}
+function backToWebsite(){
+ $("loginPage").classList.add("hidden");
+ $("publicSite").classList.remove("hidden");
+ $("publicHeader").classList.remove("hidden");
+}
+function showResetForm(){
+ $("loginPage").classList.remove("hidden");
+ $("publicSite").classList.add("hidden");
+ $("publicHeader").classList.add("hidden");
+ $("loginFields").classList.add("hidden");
+ $("resetFields").classList.remove("hidden");
+ $("authTitle").textContent="Set a new password";
+ $("authInfo").textContent="Choose a strong password for your owner account.";
+}
+async function signIn(){
+ clearMessage("authMessage");
+ const email=$("loginEmail").value.trim();
+ const password=$("loginPassword").value;
+ if(!email||!password){showMessage("authMessage","Enter your email and password.");return;}
+ $("signInBtn").disabled=true;$("signInBtn").textContent="Signing in...";
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ $("signInBtn").disabled=false;$("signInBtn").textContent="Sign in";
+ if(error){showMessage("authMessage",error.message);return;}
+ await showApp(data.session);
+}
+async function sendReset(){
+ clearMessage("authMessage");
+ const email=$("loginEmail").value.trim();
+ if(!email){showMessage("authMessage","Enter your registered email address first.");return;}
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ if(error){showMessage("authMessage",error.message);return;}
+ showMessage("authMessage","Password reset link sent. Open the email and follow its link to set your password.",true);
+}
+async function saveNewPassword(){
+ const p=$("newPassword").value, c=$("confirmPassword").value;
+ if(p.length<8){showMessage("authMessage","Use a password with at least 8 characters.");return;}
+ if(p!==c){showMessage("authMessage","The passwords do not match.");return;}
+ const {data,error}=await db.auth.updateUser({password:p});
+ if(error){showMessage("authMessage",error.message);return;}
+ showMessage("authMessage","Password saved. You can now sign in with your email and password.",true);
+ $("resetFields").classList.add("hidden");$("loginFields").classList.remove("hidden");
+ $("authTitle").textContent="Owner sign in";
+ $("authInfo").textContent="Sign in with your registered email and new password.";
+ $("loginPassword").value="";
+}
+async function signOut(){
+ await db.auth.signOut();
+ $("app").classList.add("hidden");
+ backToWebsite();
+}
+async function showApp(session){
+ $("publicSite").classList.add("hidden");
+ $("publicHeader").classList.add("hidden");
+ $("loginPage").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("signedInAs").textContent=session?.user?.email||"Signed in";
+ await loadDashboard();
+}
+function showTab(tab,button){
+ document.querySelectorAll("[id^='tab-']").forEach(x=>x.classList.add("hidden"));
+ $("tab-"+tab).classList.remove("hidden");
+ document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+ if(button)button.classList.add("active");
+ if(tab==="stock")loadStock();
+ if(tab==="items")loadItems();
+ if(tab==="parties")loadParties();
+ if(tab==="opening")loadOpeningOptions();
+ if(tab==="minars")loadMinars();
+}
+async function getRows(table){
+ const {data,error}=await db.from(table).select("*").eq("factory_id",FACTORY_ID);
+ if(error)throw error;
+ return data||[];
+}
+async function loadDashboard(){
+ try{
+  const [items,parties]=await Promise.all([getRows("items"),getRows("parties")]);
+  currentItems=items;currentParties=parties;
+  $("mItems").textContent=items.length;
+  $("mParties").textContent=parties.length;
+  const {data:dash,error:dashError}=await db.from("v_factory_dashboard").select("*").eq("factory_id",FACTORY_ID).maybeSingle();
+  if(!dashError&&dash){
+   $("mSales").textContent=money(dash.posted_sales_value);
+   $("mOutstanding").textContent=money(dash.outstanding_value);
+   $("mCash").textContent=money(dash.net_cash_bank_flow);
+  }
+  await loadAssembly();
+ }catch(e){
+  showMessage("appMessage","Database access issue: "+e.message+". Your sign-in worked, but a database permission or policy needs attention.");
+ }
+}
+async function loadStock(){
+ try{
+  const rows=await getRows("v_stock_on_hand");
+  $("stockRows").innerHTML=rows.map(r=>`<tr><td>${esc(r.sku)}</td><td>${esc(r.name)}</td><td>${esc(r.item_type)}</td><td>${esc(r.stock_on_hand)}</td><td>${esc(r.base_unit)}</td></tr>`).join("")||"<tr><td colspan='5'>No stock movements recorded yet.</td></tr>";
+ }catch(e){showMessage("appMessage","Could not load stock: "+e.message);}
+}
+async function loadItems(){
+ try{
+  currentItems=await getRows("items");
+  $("itemRows").innerHTML=currentItems.map(r=>`<tr><td>${esc(r.sku)}</td><td>${esc(r.name)}</td><td>${esc(r.item_type)}</td><td>${esc(r.base_unit)}</td></tr>`).join("")||"<tr><td colspan='4'>No catalogue items yet.</td></tr>";
+ }catch(e){showMessage("appMessage","Could not load items: "+e.message);}
+}
+async function addItem(){
+ const sku=$("itemSku").value.trim(),name=$("itemName").value.trim(),unit=$("itemUnit").value.trim();
+ if(!sku||!name||!unit){showMessage("appMessage","SKU, item name and base unit are required.");return;}
+ const payload={factory_id:FACTORY_ID,sku,name,item_type:$("itemType").value,base_unit:unit};
+ const hsn=$("itemHsn").value.trim(),gst=$("itemGst").value.trim();
+ if(hsn)payload.hsn_sac=hsn;
+ if(gst!==""){payload.gst_rate=Number(gst);payload.gst_rate_verified=false;}
+ const {error}=await db.from("items").insert(payload);
+ if(error){showMessage("appMessage","Item was not saved: "+error.message);return;}
+ ["itemSku","itemName","itemUnit","itemHsn","itemGst"].forEach(id=>$(id).value="");
+ showMessage("appMessage","Catalogue item saved.",true);await loadItems();await loadDashboard();
+}
+async function loadParties(){
+ try{
+  currentParties=await getRows("parties");
+  $("partyRows").innerHTML=currentParties.map(r=>`<tr><td>${esc(r.name)}</td><td>${esc(r.party_type)}</td><td>${esc(r.phone)}</td><td>${esc(r.gstin)}</td></tr>`).join("")||"<tr><td colspan='4'>No customers or suppliers yet.</td></tr>";
+ }catch(e){showMessage("appMessage","Could not load parties: "+e.message);}
+}
+async function addParty(){
+ const name=$("partyName").value.trim();
+ if(!name){showMessage("appMessage","Enter the customer or supplier name.");return;}
+ const payload={factory_id:FACTORY_ID,party_type:$("partyType").value,name,phone:$("partyPhone").value.trim()||null,gstin:$("partyGstin").value.trim()||null,address:$("partyAddress").value.trim()||null};
+ const {error}=await db.from("parties").insert(payload);
+ if(error){showMessage("appMessage","Party was not saved: "+error.message);return;}
+ ["partyName","partyPhone","partyGstin","partyAddress"].forEach(id=>$(id).value="");
+ showMessage("appMessage","Party saved.",true);await loadParties();await loadDashboard();
+}
+async function loadOpeningOptions(){
+ try{
+  currentItems=await getRows("items");
+  $("openingItem").innerHTML=currentItems.map(i=>`<option value="${esc(i.id)}">${esc(i.sku)} — ${esc(i.name)} (${esc(i.base_unit)})</option>`).join("");
+ }catch(e){showMessage("appMessage","Could not load item list: "+e.message);}
+}
+async function addOpeningStock(){
+ const itemId=$("openingItem").value,qty=Number($("openingQty").value),cost=$("openingCost").value===""?null:Number($("openingCost").value);
+ if(!itemId||!Number.isFinite(qty)||qty<=0){showMessage("appMessage","Select an item and enter a quantity greater than zero.");return;}
+ const payload={factory_id:FACTORY_ID,item_id:itemId,movement_type:"opening",quantity:qty,unit_cost:cost,reference_type:"opening_balance",notes:$("openingNotes").value.trim()||"Opening physical stock"};
+ const {error}=await db.from("stock_movements").insert(payload);
+ if(error){showMessage("appMessage","Opening stock was not saved: "+error.message);return;}
+ $("openingQty").value="";$("openingCost").value="";$("openingNotes").value="";
+ showMessage("appMessage","Opening stock recorded.",true);await loadStock();
+}
+async function loadMinars(){
+ try{
+  const [models,items]=await Promise.all([getRows("minar_models"),getRows("items")]);
+  currentModels=models;currentItems=items;
+  $("componentModel").innerHTML=models.map(m=>`<option value="${esc(m.id)}">${esc(m.model_code)} — ${esc(m.name)}</option>`).join("");
+  $("componentItem").innerHTML=items.filter(i=>i.item_type==="component").map(i=>`<option value="${esc(i.id)}">${esc(i.sku)} — ${esc(i.name)}</option>`).join("");
+  const {data:components,error}=await db.from("minar_model_components").select("*").eq("factory_id",FACTORY_ID);
+  if(error)throw error;
+  const byModel={};
+  (components||[]).forEach(c=>(byModel[c.model_id]??=[]).push(c));
+  $("minarRows").innerHTML=models.map(m=>{
+   const list=byModel[m.id]||[];
+   return `<div class="panel"><b>${esc(m.model_code)} — ${esc(m.name)}</b><p class="muted">${esc(m.description||"")}</p><p class="muted">${list.length} component line(s) configured.</p></div>`;
+  }).join("")||"No minar designs created yet.";
+ }catch(e){showMessage("appMessage","Could not load minar designs: "+e.message);}
+}
+async function addMinarModel(){
+ const code=$("modelCode").value.trim(),name=$("modelName").value.trim();
+ if(!code||!name){showMessage("appMessage","Enter a model code and model name.");return;}
+ const {error}=await db.from("minar_models").insert({factory_id:FACTORY_ID,model_code:code,name,description:$("modelDescription").value.trim()||null});
+ if(error){showMessage("appMessage","Minar design was not saved: "+error.message);return;}
+ $("modelCode").value="";$("modelName").value="";$("modelDescription").value="";
+ showMessage("appMessage","Minar design saved.",true);await loadMinars();
+}
+async function addMinarComponent(){
+ const modelId=$("componentModel").value,itemId=$("componentItem").value,qty=Number($("componentQty").value);
+ if(!modelId||!itemId||!Number.isFinite(qty)||qty<=0){showMessage("appMessage","Select a design, component and valid quantity.");return;}
+ const {error}=await db.from("minar_model_components").insert({factory_id:FACTORY_ID,model_id:modelId,item_id:itemId,quantity_per_model:qty});
+ if(error){showMessage("appMessage","Component was not attached: "+error.message);return;}
+ $("componentQty").value="";
+ showMessage("appMessage","Component attached to minar design.",true);await loadMinars();await loadAssembly();
+}
+async function loadAssembly(){
+ try{
+  const {data,error}=await db.from("v_minar_model_availability").select("*").eq("factory_id",FACTORY_ID);
+  if(error)throw error;
+  $("assembly").innerHTML=(data||[]).map(r=>`<div class="row" style="padding:9px 0;border-bottom:1px solid var(--line)"><span><b>${esc(r.model_code||"")}</b> — ${esc(r.name||"")}</span><b>${esc(r.complete_sets_available??0)} complete set(s)</b></div>`).join("")||"<p class='muted'>No minar designs configured yet. Add physical components and create your designs in the Minar designs tab.</p>";
+ }catch(e){$("assembly").textContent="Availability will appear after your minar designs and component stock are configured.";}
+}
+db.auth.onAuthStateChange(async(event,session)=>{
+ if(event==="PASSWORD_RECOVERY"){showResetForm();}
+ if(event==="SIGNED_IN"&&session){await showApp(session);}
+});
+(async()=>{
+ $("year").textContent=new Date().getFullYear();
+ const {data:{session}}=await db.auth.getSession();
+ if(session){await showApp(session);}
+})();
+</script>
+</body>
+</html>
